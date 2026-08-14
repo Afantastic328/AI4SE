@@ -23,7 +23,6 @@ docker-build:
     DOCKER_TLS_CERTDIR: ""
   needs:
     - unit-test
-  allow_failure: true
   before_script:
     - echo "Waiting for Docker daemon..."
     - |
