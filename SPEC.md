@@ -554,11 +554,22 @@ class SessionLog:
 
 **Docker 容器**（本次交付）：
 ```bash
+# 拉取镜像
+docker pull registry.gitlab.com/afantastic328/ai4se/wise-agent:latest
+
+# 本地构建（可选）
 docker build -t wise-agent .
+
+# 运行 CLI
 docker run -it -e WISE_API_KEY=sk-xxx wise-agent run "给这个函数添加单元测试"
-# Web UI
+
+# 运行 Web UI
 docker run -it -p 7860:7860 -e WISE_API_KEY=sk-xxx wise-agent web
 ```
+
+**目标 Registry**：GitLab Container Registry（`registry.gitlab.com/afantastic328/ai4se/wise-agent`）
+- CI 中自动构建并推送（`.gitlab-ci.yml` 的 `docker-build` job）
+- 认证通过 GitLab CI 内置的 `$CI_REGISTRY_USER` / `$CI_REGISTRY_PASSWORD` 变量
 
 **PyPI 包**（future work）：
 ```bash
@@ -583,8 +594,9 @@ wise run "给这个函数添加单元测试"
 | 配置格式 | YAML | 人类可读、支持注释、Python 有 `pyyaml` |
 | 凭据存储 | `keyring` + `python-dotenv` | OS 原生安全存储 + .env 备选 |
 | Web 框架 | `Gradio` | Python 原生 UI 框架，零前端代码，赶工友好，自带部署能力 |
+| 前端/UI 设计系统 | 未使用 Open Design | 界面极简（3 个 Tab），Gradio 自带组件库足以满足需求；项目重点在治理护栏深入实现而非 UI 设计，故豁免 Open Design |
 | 分发 | Docker | 环境隔离好，单条命令启动 |
-| CI/CD | GitHub Actions | 项目要求，含 `unit-test` job |
+| CI/CD | GitLab CI | 项目要求，含 `unit-test` job |
 | 日志 | `structlog` | 结构化 JSON 日志 |
 
 ---
