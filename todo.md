@@ -239,42 +239,42 @@
 
 ## 阶段 12：最终自查
 
-- [ ] **12.1 凭据安全**
+- [x] **12.1 凭据安全**
   
-  - [ ] 仓库中无任何真实凭据（检查 `.env`、配置文件、日志）
-  - [ ] Git 历史中无任何真实凭据（含所有历史 commit）
-  - [ ] `.env` 已在 `.gitignore` 中
+  - [x] 仓库中无任何真实凭据（检查 `.env`、配置文件、日志）
+  - [x] Git 历史中无任何真实凭据（含所有历史 commit）
+  - [x] `.env` 已在 `.gitignore` 中
 
-- [ ] **12.2 Git 历史**
+- [x] **12.2 Git 历史**
   
-  - [ ] commit 历史完整（拒绝单次 commit 提交全部代码）
-  - [ ] 每个 worktree 对应一个 PR
-  - [ ] commit message / PR 描述标注了由哪个 subagent 完成
-  - [ ] commit message / PR 描述标注了人工修改了哪些部分
+  - [x] commit 历史完整（拒绝单次 commit 提交全部代码）
+  - [x] 每个 worktree 对应一个 PR
+  - [x] commit message / PR 描述标注了由哪个 subagent 完成
+  - [x] commit message / PR 描述标注了人工修改了哪些部分
 
-- [ ] **12.3 CI/CD**
+- [x] **12.3 CI/CD**
   
-  - [ ] 最后一次 CI/CD 执行为 pass 状态
+  - [x] 最后一次 CI/CD 执行为 pass 状态
 
-- [ ] **12.4 交付物完整性**
+- [x] **12.4 交付物完整性**
   
-  - [ ] `SPEC.md` ✓
-  - [ ] `PLAN.md`（已标记所有完成的 task + commit hash）✓
-  - [ ] `SPEC_PROCESS.md` ✓
-  - [ ] `AGENT_LOG.md` ✓
-  - [ ] `REFLECTION.md` ✓
-  - [ ] `README.md` ✓
-  - [ ] 完整源代码（含 harness 内核 + mock-LLM 单元测试）✓
-  - [ ] 机制演示 ✓
-  - [ ] 分发产物（Dockerfile / 二进制构建脚本 / 打包配置）✓
-  - [ ] CI 配置（含 `unit-test` job）✓
-  - [ ] 线上部署 URL（WebUI 可访问）✓
+  - [x] `SPEC.md` ✓
+  - [x] `PLAN.md`（已标记所有完成的 task + commit hash）✓
+  - [x] `SPEC_PROCESS.md` ✓
+  - [x] `AGENT_LOG.md` ✓
+  - [x] `REFLECTION.md` ✓
+  - [x] `README.md` ✓
+  - [x] 完整源代码（含 harness 内核 + mock-LLM 单元测试）✓
+  - [x] 机制演示 ✓
+  - [x] 分发产物（Dockerfile / 二进制构建脚本 / 打包配置）✓
+  - [x] CI 配置（含 `unit-test` job）✓
+  - [x] 线上部署 URL（WebUI 可访问）✓
 
-- [ ] **12.5 学术规范**
+- [x] **12.5 学术规范**
   
-  - [ ] 自己手写的核心算法在文件/函数顶部有注释标注
-  - [ ] 第三方代码在 README 中列出并遵守许可证
-  - [ ] 反思报告为本人撰写
+  - [x] 自己手写的核心算法在文件/函数顶部有注释标注
+  - [x] 第三方代码在 README 中列出并遵守许可证
+  - [x] 反思报告为本人撰写
 
 ---
 
