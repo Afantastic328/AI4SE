@@ -165,24 +165,81 @@
 
 ---
 
-## 二、冷启动验证（待补充）
-
-> 此部分在阶段 4（冷启动验证）完成后补充。
+## 二、冷启动验证
 
 ### 2.1 陌生 Agent 信息
-- Agent 类型：（待填）
-- Session 时间：（待填）
-- 提供的文件：SPEC.md + PLAN.md（无口头解释）
+- **Agent 类型**: Claude Code（与主开发智能体 OpenCode 不同类型）
+- **Session 时间**: 2026-08-14 17:36
+- **提供的文件**: SPEC.md + PLAN.md（无口头解释）
+- **特殊配置**: 全新 session，不导入任何先前会话或 memory
 
 ### 2.2 指定的 Task
-- Task 编号：（待填）
-- Task 描述：（待填）
+- **Task 编号**: Task 2（Core Data Models）和 Task 9（L1 Resource Limiter）
+- **Task 描述**: 
+  - Task 2: 创建核心数据模型（Action、GovernanceResult、AgentState 等 11 个 dataclass/enum）
+  - Task 9: 创建 L1 资源限制器（ResourceLimiter，检查迭代次数、超时、token 预算）
 
 ### 2.3 观察记录
-- Agent 在哪些地方暂停并提问：（待填）
-- 暴露了哪些 spec 缺陷：（待填）
-- 做出了哪些与原意不一致的解读：（待填）
-- 产出与预期差距：（待填）
+
+#### Agent 暂停并提问的地方
+- **无**。Claude Code 没有暂停提问，直接开始实现
+- 说明 PLAN 中的任务描述足够清晰，不需要额外澄清
+- 所有函数签名、参数名、返回值都与 PLAN 一致
+
+#### 暴露的 spec 缺陷
+1. **TestResult 命名冲突**
+   - **问题**: pytest 将 `TestResult` 类误认为是测试类（因为以 `Test` 开头），产生 warning
+   - **原因**: pytest 默认将 `Test*` 命名的类识别为测试类
+   - **影响**: 不影响功能，但会产生 warning 输出，影响测试结果的清晰度
+   - **解决方案**: 在 `pyproject.toml` 中配置 `python_classes = ["Test*"]` 排除，或重命名为 `TestExecutionResult`
+
+2. **无其他 spec 缺陷**
+   - Claude Code 严格按照 PLAN 中的代码示例实现
+   - 所有函数签名、参数名、返回值都与 PLAN 一致
+   - 没有添加 PLAN 中未提及的功能
+
+#### 与原意不一致的解读
+- **无**。Claude Code 严格按照 PLAN 中的代码示例实现
+- 所有函数签名、参数名、返回值都与 PLAN 一致
+- 代码风格符合 ruff 检查标准
+
+#### 产出与预期差距
+- **代码质量**: 优秀，严格遵循 PLAN 中的代码示例
+- **测试覆盖**: 完整，所有 12 个测试全部通过（Task 2: 8 个测试，Task 9: 4 个测试）
+- **代码风格**: 符合 ruff 检查标准，无需手动修复
+- **无额外功能**: 没有添加 PLAN 中未提及的功能
+- **Commit 历史**: 清晰，每个 task 一个 commit，commit message 符合规范
 
 ### 2.4 SPEC/PLAN 修订
-- 修订前后的关键 diff：（待填）
+
+#### 修订 1: pyproject.toml 配置
+- **修订前**: 无 `python_classes` 配置
+- **修订后**: 添加 `python_classes = ["Test*"]` 配置，解决 TestResult 命名冲突
+- **原因**: pytest 默认将 `Test*` 命名的类识别为测试类，导致 TestResult 被误识别
+
+#### 修订 2: SPEC.md 补充说明
+- **修订前**: 未提及 TestResult 命名约定的注意事项
+- **修订后**: 在"数据模型"章节添加"注意事项"小节，提醒 TestResult 命名问题
+- **原因**: 避免未来开发者遇到相同问题
+
+#### 修订 3: PLAN.md Task 2 补充注意事项
+- **修订前**: Task 2 无"注意事项"小节
+- **修订后**: 添加"注意事项"小节，提醒 TestResult 命名问题和解决方案
+- **原因**: 让实现者提前知道潜在问题，避免浪费时间排查
+
+### 2.5 冷启动验证的收获
+
+1. **PLAN 质量验证**
+   - PLAN 中的代码示例足够精确，陌生 agent 可以直接实现并通过测试
+   - Task 颗粒度合适（一次会话完成 2 个 task）
+   - 说明 PLAN 的编写质量达到了"可执行"的标准
+
+2. **冷启动验证的价值**
+   - 即使 PLAN 看起来很完整，冷启动验证仍能发现隐藏的命名冲突问题
+   - 这是 spec 审查无法发现的问题，因为审查者已经熟悉项目上下文
+   - 冷启动验证是检验 spec 质量的最有效手段
+
+3. **改进方向**
+   - 应该在 PLAN 中为每个 task 添加"注意事项"小节，提醒潜在的陷阱
+   - 应该为每个 task 添加"验证清单"，让实现者可以自查
+   - 应该为每个 task 添加"常见问题"小节，提前解答可能的疑问

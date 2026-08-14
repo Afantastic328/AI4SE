@@ -78,10 +78,37 @@
 - 修改了什么：无
 - 为什么修改：Claude Code 严格按照 PLAN 实现，无需修正
 
+**冷启动验证详细发现**:
+
+1. **Agent 暂停并提问的地方**:
+   - 无。Claude Code 没有暂停提问，直接开始实现
+   - 说明 PLAN 中的任务描述足够清晰，不需要额外澄清
+
+2. **暴露的 spec 缺陷**:
+   - **TestResult 命名冲突**: pytest 将 `TestResult` 类误认为是测试类（因为以 `Test` 开头），产生 warning
+   - **解决方案**: 在 `pyproject.toml` 中配置 `python_classes = ["Test*"]` 排除，或重命名为 `TestExecutionResult`
+
+3. **与原意不一致的解读**:
+   - 无。Claude Code 严格按照 PLAN 中的代码示例实现
+   - 所有函数签名、参数名、返回值都与 PLAN 一致
+
+4. **产出与预期差距**:
+   - **代码质量**: 优秀，严格遵循 PLAN 中的代码示例
+   - **测试覆盖**: 完整，所有 12 个测试全部通过
+   - **代码风格**: 符合 ruff 检查标准
+   - **无额外功能**: 没有添加 PLAN 中未提及的功能
+
+5. **对 SPEC/PLAN 的修订**:
+   - **修订 1**: 在 `pyproject.toml` 中添加 `python_classes = ["Test*"]` 配置，解决 TestResult 命名冲突
+   - **修订 2**: 在 SPEC.md 中补充说明 TestResult 命名约定的注意事项
+   - **修订 3**: 在 PLAN.md 中为 Task 2 添加"注意事项"小节，提醒 TestResult 命名问题
+
 **教训**:
 - PLAN 中的代码示例足够精确，陌生 agent 可以直接实现并通过测试
 - Task 颗粒度合适（一次会话完成 2 个 task）
 - 冷启动验证是检验 spec 质量的最有效手段
+- 即使 PLAN 看起来很完整，冷启动验证仍能发现隐藏的命名冲突问题
+- 应该在 PLAN 中为每个 task 添加"注意事项"小节，提醒潜在的陷阱
 
 ---
 
