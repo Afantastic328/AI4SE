@@ -3992,4 +3992,15 @@ git commit -m "chore: finalize release v0.1.0 [finishing-a-development-branch]"
 - Task 26 (enhanced demo) requires Task 22 + Task 24 done
 - Task 23 (Docker/CI) can be done any time after Task 1
 
+---
+
+## Release
+
+- **Tag:** v0.1.0
+- **Date:** 2026-08-14
+- **All 26 implementation tasks merged to main**
+- **CI pipeline:** configured via `.gitlab-ci.yml` with `unit-test` and `docker-build` jobs
+- **Docker image:** available on GitLab Container Registry
+- **Completion status:** All tasks completed, governance pipeline fully implemented with audit tracking and sandbox extensions
+
 **Recommended order:** 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 24 → 25 → 26 → 23 → 27
