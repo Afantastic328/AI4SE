@@ -1,0 +1,29 @@
+stages:
+  - test
+  - build
+
+unit-test:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - pip install -r requirements.txt
+    - pip install -e .
+  script:
+    - pytest -v
+    - ruff check src/ tests/
+
+docker-build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  needs:
+    - unit-test
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:latest" -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+  only:
+    - main

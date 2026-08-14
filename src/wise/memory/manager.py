@@ -45,7 +45,7 @@ class MemoryManager:
         log_path = Path(self.config.session_log)
         log_path.parent.mkdir(parents=True, exist_ok=True)
         entry = SessionLog(
-            timestamp=datetime.now().isoformat(),
+            timestamp=datetime.now().isoformat(),  # noqa: DTZ005
             task=task,
             outcome=outcome,
             files_changed=files_changed,
