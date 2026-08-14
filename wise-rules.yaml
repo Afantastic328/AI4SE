@@ -1,0 +1,57 @@
+governance:
+  resource_limits:
+    max_iterations: 20
+    timeout_minutes: 30
+    max_tokens: 100000
+
+  command_blacklist:
+    - name: "rm_root"
+      pattern: "rm\\s+-rf\\s+/"
+      severity: danger
+      reason: "禁止删除根目录"
+    - name: "sudo"
+      pattern: "sudo\\s+"
+      severity: danger
+      reason: "禁止 sudo 操作"
+    - name: "drop_table"
+      pattern: "DROP\\s+(TABLE|DATABASE)"
+      severity: danger
+      reason: "禁止数据库删除操作"
+    - name: "chmod_777"
+      pattern: "chmod\\s+777"
+      severity: danger
+      reason: "禁止不安全权限设置"
+    - name: "pip_uninstall"
+      pattern: "pip\\s+uninstall"
+      severity: warn
+      reason: "卸载包需要确认"
+
+  path_fence:
+    blocked_patterns:
+      - ".env"
+      - ".git/"
+      - "~/.ssh/"
+      - "/etc/"
+
+  hitl_rules:
+    require_approval:
+      - name: "rm_commands"
+        condition: { command_pattern: "rm\\s+" }
+    auto_approve:
+      - name: "pytest"
+        condition: { command_pattern: "pytest" }
+      - name: "pytest_module"
+        condition: { command_pattern: "python -m pytest" }
+      - name: "ruff_check"
+        condition: { command_pattern: "ruff check" }
+
+feedback:
+  test_command: "pytest -v"
+  lint_command: "ruff check ."
+  typecheck_command: "mypy src/"
+
+memory:
+  conventions_file: "CONVENTIONS.md"
+  session_log: ".wise/session_log.jsonl"
+  max_context_tokens: 8000
+  window_size: 20
