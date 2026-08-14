@@ -213,12 +213,39 @@ http://localhost:7860
 
 ### 在线演示
 
-访问在线演示（ngrok 临时部署）：
+**当前在线演示地址**（ngrok 临时部署）：
 ```
 https://applaud-veneering-uncapped.ngrok-free.dev
 ```
 
-**注意**：首次访问时，ngrok 会显示安全警告页面，请点击 "Visit Site" 按钮继续。
+**注意**：
+- 首次访问时，ngrok 会显示安全警告页面，请点击 "Visit Site" 按钮继续
+- **ngrok 免费版 URL 会在每次重启后变化**
+- 如果上述 URL 无法访问，请按以下步骤获取新 URL：
+
+#### 获取新的 ngrok URL
+
+```bash
+# 1. 确保本地应用正在运行
+cd D:\wise\hf-space
+D:\wise\.venv\Scripts\python app.py
+
+# 2. 在另一个终端启动 ngrok
+cd C:\Users\yoga\AppData\Local\Microsoft\WindowsApps
+.\ngrok.exe http --domain=applaud-veneering-uncapped.ngrok-free.dev 7860
+
+# 3. ngrok 会显示新的 Forwarding URL，复制该 URL 即可访问
+```
+
+#### 本地运行（推荐）
+
+由于 ngrok 免费版 URL 会变化，建议在本地运行以获得稳定的访问：
+
+```bash
+cd D:\wise\hf-space
+D:\wise\.venv\Scripts\python app.py
+# 访问 http://localhost:7860
+```
 
 ## 分发
 
