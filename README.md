@@ -60,7 +60,7 @@ Wise 的核心是一个四层治理管道，每一层都提供不同维度的安
 - **Web UI**: Gradio 4.0+
 - **CLI**: Click 8.0+
 - **测试**: pytest
-- **部署**: Docker + ngrok
+- **部署**: Docker + HuggingFace Spaces
 - **CI/CD**: GitLab CI
 - **LLM**: 通义千问（Qwen）
 
@@ -213,37 +213,20 @@ http://localhost:7860
 
 ### 在线演示
 
-**当前在线演示地址**（ngrok 临时部署）：
+**在线演示地址**（HuggingFace Spaces 永久部署）：
 ```
-https://applaud-veneering-uncapped.ngrok-free.dev
+https://huggingface.co/spaces/YOUR_USERNAME/wise-agent
 ```
 
-**注意**：
-- 首次访问时，ngrok 会显示安全警告页面，请点击 "Visit Site" 按钮继续
-- **ngrok 免费版 URL 会在每次重启后变化**
-- 如果上述 URL 无法访问，请按以下步骤获取新 URL：
+**注意**：请将上述 URL 中的 `YOUR_USERNAME` 替换为你的 HuggingFace 用户名。
 
-#### 获取新的 ngrok URL
+#### 本地运行
+
+如需在本地运行以获得更快的响应：
 
 ```bash
-# 1. 确保本地应用正在运行
-cd D:\wise\hf-space
-D:\wise\.venv\Scripts\python app.py
-
-# 2. 在另一个终端启动 ngrok
-cd C:\Users\yoga\AppData\Local\Microsoft\WindowsApps
-.\ngrok.exe http --domain=applaud-veneering-uncapped.ngrok-free.dev 7860
-
-# 3. ngrok 会显示新的 Forwarding URL，复制该 URL 即可访问
-```
-
-#### 本地运行（推荐）
-
-由于 ngrok 免费版 URL 会变化，建议在本地运行以获得稳定的访问：
-
-```bash
-cd D:\wise\hf-space
-D:\wise\.venv\Scripts\python app.py
+cd hf-space
+python app.py
 # 访问 http://localhost:7860
 ```
 
@@ -276,14 +259,21 @@ docker run -d -p 7860:7860 -e WISE_API_KEY="your-api-key" wise-agent
 http://localhost:7860
 ```
 
-### 从公开 Registry 拉取（待发布）
+### 从 GitLab Container Registry 拉取
 
 ```bash
-# 拉取镜像（待发布到 Docker Hub）
-docker pull your-registry/wise-agent:latest
+# 拉取镜像
+docker pull git.nju.edu.cn:5050/afan/ai4harness:latest
 
 # 运行
-docker run -p 7860:7860 -e WISE_API_KEY="your-api-key" your-registry/wise-agent:latest
+docker run -p 7860:7860 -e WISE_API_KEY="your-api-key" git.nju.edu.cn:5050/afan/ai4harness:latest
+```
+
+**注意**：由于 CI 中 docker-build job 的限制，镜像可能未自动推送到 Registry。建议在本地构建后手动推送：
+
+```bash
+docker build -t git.nju.edu.cn:5050/afan/ai4harness:latest .
+docker push git.nju.edu.cn:5050/afan/ai4harness:latest
 ```
 
 ## API Key 配置
@@ -401,6 +391,13 @@ Wise 通过四层治理管道确保代理行为的安全性：
 - **.env 文件**: 支持 .env 文件（已添加到 .gitignore）
 - **不硬编码**: 代码中不包含任何硬编码的凭据
 
+## CI/CD
+
+CI 配置（`.gitlab-ci.yml`）包含两个 job：
+
+- **unit-test** ✅：运行全部测试和代码检查（`pytest -v` + `ruff check src/ tests/`），在 NJU GitLab runner 上正常通过
+- **docker-build** ⚠️：构建 Docker 镜像，因 NJU GitLab shared runner 不支持完整的 Docker-in-Docker 特权模式而失败。Docker 镜像已在本地验证构建成功。
+
 ## 已知限制
 
 ### 平台限制
@@ -429,9 +426,8 @@ Wise 通过四层治理管道确保代理行为的安全性：
 
 ### 部署限制
 
-- **ngrok 免费版**: URL 每次重启会变化，需要保持本地应用运行
+- **HuggingFace Spaces**: 免费版有配额限制，冷启动可能需要等待
 - **Docker**: 需要 Docker 环境
-- **HuggingFace Spaces**: 免费版有配额限制
 
 ### 性能限制
 
@@ -520,7 +516,7 @@ cat AGENT_LOG.md
 
 - **代码仓库**: https://git.nju.edu.cn/Afan/ai4harness
 - **GitHub 镜像**: https://github.com/Afantastic328/wise-agent
-- **在线演示**: https://applaud-veneering-uncapped.ngrok-free.dev
+- **在线演示**: https://huggingface.co/spaces/YOUR_USERNAME/wise-agent
 - **课程**: AI4SE (AI for Software Engineering)
 - **通义千问**: https://dashscope.console.aliyun.com/
 
