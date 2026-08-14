@@ -213,12 +213,36 @@ http://localhost:7860
 
 ### 在线演示
 
-**在线演示地址**（HuggingFace Spaces 永久部署）：
+**在线演示地址**（ngrok 临时部署）：
 ```
-https://huggingface.co/spaces/YOUR_USERNAME/wise-agent
+https://applaud-veneering-uncapped.ngrok-free.dev
 ```
 
-**注意**：请将上述 URL 中的 `YOUR_USERNAME` 替换为你的 HuggingFace 用户名。
+**重要说明**：
+- 此部署使用 ngrok 免费版，URL 会在每次重启后变化
+- 需要保持本地电脑开启并运行应用，URL 才能持续访问
+- 如果电脑关机或重启，需要重新启动应用和 ngrok（见下方"重启部署"章节）
+- 首次访问时，ngrok 会显示安全警告页面，请点击 "Visit Site" 按钮继续
+
+#### 重启部署（如果电脑重启后）
+
+如果电脑重启或应用停止，按以下步骤恢复：
+
+**步骤 1：启动本地应用**
+```powershell
+cd D:\wise\hf-space
+D:\wise\.venv\Scripts\python app.py
+```
+
+**步骤 2：启动 ngrok 隧道（另一个终端窗口）**
+```powershell
+cd C:\Users\yoga\AppData\Local\Microsoft\WindowsApps
+.\ngrok.exe http 7860
+```
+
+**步骤 3：获取新的 URL**
+- ngrok 会显示新的 Forwarding URL
+- 复制该 URL 即可访问
 
 #### 本地运行
 
