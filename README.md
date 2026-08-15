@@ -276,8 +276,14 @@ sudo ./deploy/setup-ecs.sh
 #### 步骤 2：部署应用
 
 ```bash
-# 设置 API Key
+# 设置 API Key（必须）
 export WISE_API_KEY="your-api-key"
+
+# 如果使用百炼工作空间的独立 API Key，还需设置 Base URL（可选）
+export WISE_LLM_BASE_URL="https://ws-xxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+
+# 可选：覆盖默认模型（默认 qwen-max）
+# export WISE_LLM_MODEL="qwen-max"
 
 # 运行部署脚本
 chmod +x deploy/deploy.sh
@@ -339,18 +345,36 @@ python -m wise config clear-key
 
 #### 方法 3：使用 .env 文件
 
-创建 `.env` 文件（已添加到 .gitignore）：
+在项目根目录创建 `.env` 文件（已添加到 .gitignore）：
 
 ```env
 WISE_API_KEY=your-api-key
+WISE_LLM_BASE_URL=https://ws-xxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 ```
+
+程序启动时会自动加载 `.env` 文件中的环境变量。
 
 ### Docker 部署
 
 ```bash
-# 通过环境变量传递
+# 标准 Key
 docker run -p 7860:7860 -e WISE_API_KEY="your-api-key" wise-agent
+
+# 百炼工作空间独立 Key
+docker run -p 7860:7860 \
+  -e WISE_API_KEY="sk-ws-xxx..." \
+  -e WISE_LLM_BASE_URL="https://ws-xxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1" \
+  wise-agent
 ```
+
+### 环境变量一览
+
+| 变量名 | 必填 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `WISE_API_KEY` | 是 | 无 | 通义千问 API Key |
+| `WISE_LLM_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | LLM API 端点，使用百炼工作空间独立 Key 时必须设置 |
+| `WISE_LLM_MODEL` | 否 | `qwen-max` | 使用的模型名称 |
+| `WISE_LLM_PROVIDER` | 否 | `qwen` | LLM 提供者（`qwen` 或 `openai`） |
 
 ### 阿里云 ECS
 
@@ -363,12 +387,33 @@ sudo ./deploy/deploy.sh
 
 ### 获取通义千问 API Key
 
+#### 方式 1：DashScope 控制台（标准 Key）
+
 1. 访问 https://dashscope.console.aliyun.com/
 2. 登录阿里云账号
 3. 进入 "API-KEY 管理"
 4. 点击 "创建新的 API-KEY"
 5. 选择 "通义千问" 模型
 6. 复制生成的 Key（以 `sk-` 开头）
+
+使用标准 Key 时，无需设置 `WISE_LLM_BASE_URL`，默认调用 DashScope 公共端点。
+
+#### 方式 2：百炼工作空间（独立 Key）
+
+1. 访问 https://bailian.console.aliyun.com/
+2. 进入你的工作空间
+3. 点击 "API-KEY" 菜单
+4. 创建 API Key
+5. 下载 CSV 文件，其中包含：
+   - `apiKey`：你的 API Key（以 `sk-ws-` 开头）
+   - `openAiCompatible`：你的专属 Base URL
+
+使用独立 Key 时，**必须同时设置** `WISE_LLM_BASE_URL`：
+
+```bash
+export WISE_API_KEY="sk-ws-xxx..."
+export WISE_LLM_BASE_URL="https://ws-xxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+```
 
 ## 安全边界说明
 

@@ -1,5 +1,8 @@
 # src/wise/__main__.py
 import click
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from wise.config import load_config
 
