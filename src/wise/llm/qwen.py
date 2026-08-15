@@ -1,4 +1,5 @@
 # src/wise/llm/qwen.py
+import os
 import time
 
 import httpx
@@ -11,9 +12,9 @@ class QwenProvider(LLMProvider):
 
     def __init__(self, api_key: str, model: str = "qwen-max", max_retries: int = 3, base_url: str = ""):
         self.api_key = api_key
-        self.model = model
+        self.model = os.environ.get("WISE_LLM_MODEL", model)
         self.max_retries = max_retries
-        self.base_url = base_url or self.BASE_URL
+        self.base_url = base_url or os.environ.get("WISE_LLM_BASE_URL", self.BASE_URL)
 
     def complete(self, messages: list[dict]) -> str:
         for attempt in range(self.max_retries):
