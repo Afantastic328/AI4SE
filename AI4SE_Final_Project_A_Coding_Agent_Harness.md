@@ -1,7 +1,7 @@
 # AI4SE 期末项目 · A · Coding Agent Harness（首选）
 
 > 本文件须与《AI4SE 期末项目 · 通用要求》拼接阅读。适用于选择"构建一个 Coding Agent Harness"的学生。
->
+> 
 > 你的完整要求 = 通用要求 + 本文件。下文只列出**通用要求之外、专属于 Coding Agent Harness 的内容**。
 
 ---
@@ -92,3 +92,5 @@ Coding Agent Harness 面向软件开发场景：它能读写代码、执行命�
 
 - 源代码须包含**你自己实现的 harness 内核**（主循环、工具分发、治理、反馈等），以及覆盖这些机制的 **mock-LLM 单元测试**。
 - 提交 §A.6 的机制演示。
+
+

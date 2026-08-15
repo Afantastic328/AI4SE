@@ -72,7 +72,7 @@ def web(port: int):
     """Launch Gradio web UI."""
     from wise.web.app import create_app
     app = create_app()
-    app.launch(server_port=port)
+    app.launch(server_name="0.0.0.0", server_port=port)
 
 
 if __name__ == "__main__":

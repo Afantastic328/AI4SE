@@ -60,7 +60,7 @@ Wise 的核心是一个四层治理管道，每一层都提供不同维度的安
 - **Web UI**: Gradio 4.0+
 - **CLI**: Click 8.0+
 - **测试**: pytest
-- **部署**: Docker + HuggingFace Spaces
+- **部署**: Docker + 阿里云 ECS
 - **CI/CD**: GitLab CI
 - **LLM**: 通义千问（Qwen）
 
@@ -101,12 +101,12 @@ wise/
 │   ├── config.py                # 配置管理
 │   └── __main__.py              # CLI 入口
 ├── tests/                       # 测试套件（123 个测试）
-├── hf-space/                    # HuggingFace Spaces 部署文件
-│   ├── app.py                   # 演示应用
-│   ├── Dockerfile               # Docker 配置
-│   └── requirements.txt         # 依赖
+├── deploy/                      # 阿里云 ECS 部署脚本
+│   ├── setup-ecs.sh             # ECS 初始化脚本
+│   ├── deploy.sh                # 一键部署脚本
+│   └── nginx.conf               # Nginx 反向代理配置
 ├── wise-rules.yaml              # 治理规则配置
-├── Dockerfile                   # 主项目 Docker 配置
+├── Dockerfile                   # Docker 配置
 ├── .gitlab-ci.yml               # GitLab CI 配置
 ├── requirements.txt             # Python 依赖
 ├── pyproject.toml               # 项目配置
@@ -193,9 +193,6 @@ python -m wise config clear-key
 ```bash
 # 启动 Gradio Web UI
 python -m wise web
-
-# 或直接运行 app.py
-python src/wise/web/app.py
 ```
 
 #### 访问 Web UI
@@ -213,46 +210,16 @@ http://localhost:7860
 
 ### 在线演示
 
-**在线演示地址**（ngrok 临时部署）：
+**在线演示地址**（阿里云 ECS 部署）：
 ```
-https://applaud-veneering-uncapped.ngrok-free.dev
-```
-
-**重要说明**：
-- 此部署使用 ngrok 免费版，URL 会在每次重启后变化
-- 需要保持本地电脑开启并运行应用，URL 才能持续访问
-- 如果电脑关机或重启，需要重新启动应用和 ngrok（见下方"重启部署"章节）
-- 首次访问时，ngrok 会显示安全警告页面，请点击 "Visit Site" 按钮继续
-
-#### 重启部署（如果电脑重启后）
-
-如果电脑重启或应用停止，按以下步骤恢复：
-
-**步骤 1：启动本地应用**
-```powershell
-cd D:\wise\hf-space
-D:\wise\.venv\Scripts\python app.py
+http://118.178.184.77
 ```
 
-**步骤 2：启动 ngrok 隧道（另一个终端窗口）**
-```powershell
-cd C:\Users\yoga\AppData\Local\Microsoft\WindowsApps
-.\ngrok.exe http 7860
-```
-
-**步骤 3：获取新的 URL**
-- ngrok 会显示新的 Forwarding URL
-- 复制该 URL 即可访问
-
-#### 本地运行
-
-如需在本地运行以获得更快的响应：
-
-```bash
-cd hf-space
-python app.py
-# 访问 http://localhost:7860
-```
+**说明**：
+- 部署在阿里云 ECS 云服务器（Ubuntu 22.04）上，稳定运行
+- 通过 Nginx 反向代理提供 HTTP 访问（80 → 7860）
+- 已配置 `WISE_API_KEY` 环境变量，可调用通义千问 LLM
+- Docker 容器部署，支持自动重启
 
 ## 分发
 
@@ -283,21 +250,61 @@ docker run -d -p 7860:7860 -e WISE_API_KEY="your-api-key" wise-agent
 http://localhost:7860
 ```
 
-### 从 GitLab Container Registry 拉取
+### 阿里云 ECS 部署
+
+#### 前置条件
+
+- 阿里云 ECS 实例（推荐 Ubuntu 22.04，2vCPU/2GB 以上）
+- 安全组已开放 22（SSH）和 80（HTTP）端口
+- 已获取 ECS 公网 IP
+
+#### 步骤 1：初始化 ECS
 
 ```bash
-# 拉取镜像
-docker pull git.nju.edu.cn:5050/afan/ai4harness:latest
+# SSH 登录 ECS
+ssh root@<ECS公网IP>
 
-# 运行
-docker run -p 7860:7860 -e WISE_API_KEY="your-api-key" git.nju.edu.cn:5050/afan/ai4harness:latest
+# 上传项目代码到服务器（在本地执行）
+scp -r ./wise root@<ECS公网IP>:/opt/wise
+
+# 运行初始化脚本
+cd /opt/wise
+chmod +x deploy/setup-ecs.sh
+sudo ./deploy/setup-ecs.sh
 ```
 
-**注意**：由于 CI 中 docker-build job 的限制，镜像可能未自动推送到 Registry。建议在本地构建后手动推送：
+#### 步骤 2：部署应用
 
 ```bash
-docker build -t git.nju.edu.cn:5050/afan/ai4harness:latest .
-docker push git.nju.edu.cn:5050/afan/ai4harness:latest
+# 设置 API Key
+export WISE_API_KEY="your-api-key"
+
+# 运行部署脚本
+chmod +x deploy/deploy.sh
+sudo ./deploy/deploy.sh
+```
+
+#### 步骤 3：访问应用
+
+在浏览器中访问：
+```
+http://<ECS公网IP>
+```
+
+#### 常用运维命令
+
+```bash
+# 查看容器日志
+docker logs -f wise-agent
+
+# 重启容器
+docker restart wise-agent
+
+# 停止容器
+docker stop wise-agent
+
+# 重新部署（更新代码后）
+sudo ./deploy/deploy.sh
 ```
 
 ## API Key 配置
@@ -345,10 +352,14 @@ WISE_API_KEY=your-api-key
 docker run -p 7860:7860 -e WISE_API_KEY="your-api-key" wise-agent
 ```
 
-### HuggingFace Spaces
+### 阿里云 ECS
 
-在 Spaces 的 Settings → Repository secrets 中添加：
-- `WISE_API_KEY`: 你的 API key
+部署脚本会自动从 `WISE_API_KEY` 环境变量读取 API Key：
+
+```bash
+export WISE_API_KEY="your-api-key"
+sudo ./deploy/deploy.sh
+```
 
 ### 获取通义千问 API Key
 
@@ -450,8 +461,9 @@ CI 配置（`.gitlab-ci.yml`）包含两个 job：
 
 ### 部署限制
 
-- **HuggingFace Spaces**: 免费版有配额限制，冷启动可能需要等待
-- **Docker**: 需要 Docker 环境
+- **阿里云 ECS**: 需要阿里云账号和 ECS 实例（推荐 Ubuntu 22.04，2vCPU/2GB）
+- **Docker**: 需要 Docker 环境（部署脚本会自动安装）
+- **网络**: 需要公网 IP 和开放 80 端口的安全组规则
 
 ### 性能限制
 
@@ -540,7 +552,6 @@ cat AGENT_LOG.md
 
 - **代码仓库**: https://git.nju.edu.cn/Afan/ai4harness
 - **GitHub 镜像**: https://github.com/Afantastic328/wise-agent
-- **在线演示**: https://huggingface.co/spaces/YOUR_USERNAME/wise-agent
 - **课程**: AI4SE (AI for Software Engineering)
 - **通义千问**: https://dashscope.console.aliyun.com/
 
@@ -556,4 +567,14 @@ cat AGENT_LOG.md
 
 ---
 
-**最后更新**: 2026-08-14
+## 部署历史
+
+| 日期 | 部署方式 | 状态 |
+|------|----------|------|
+| 2026-08-14 | ngrok 本地部署 | 已废弃 |
+| 2026-08-14 | HuggingFace Spaces | 已废弃 |
+| 2026-08-15 | 阿里云 ECS | **当前使用** |
+
+---
+
+**最后更新**: 2026-08-15

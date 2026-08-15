@@ -508,4 +508,67 @@
 
 ---
 
+### 2026-08-15 14:30 · 阶段 9: 阿里云 ECS 部署迁移
+
+**触发的技能**: brainstorming
+
+**Prompt / Context 配置**:
+- 用户需求：将 Web 应用从 ngrok/HuggingFace Spaces 迁移到阿里云 ECS
+- 约束条件：课程项目演示用途，预算越低越好
+- 特殊配置：无
+
+**完成的工作**:
+- 删除 7 项不再需要的文件：
+  - `start-deployment.bat`、`start-deployment-silent.bat`（ngrok 部署脚本）
+  - `setup-autostart.bat`、`disable-autostart.bat`（Windows 开机自启脚本）
+  - `src.zip`（旧源码压缩包）
+  - `hf-space/` 整个目录（HuggingFace Spaces 部署包）
+  - `upload_to_hf.py`（HF 上传脚本）
+- 创建 `deploy/` 目录，包含阿里云 ECS 部署三件套：
+  - `deploy/setup-ecs.sh`：ECS 初始化脚本（安装 Docker、Nginx、防火墙配置）
+  - `deploy/deploy.sh`：一键部署脚本（构建镜像、启动容器、配置 Nginx 反向代理）
+  - `deploy/nginx.conf`：Nginx 反向代理配置（80 → 7860，支持 WebSocket）
+- 更新 README.md 部署章节
+
+**人工干预**:
+- 修改了什么：无（待确认）
+- 为什么修改：N/A
+
+**教训**:
+- 学到了什么：部署迁移时需要先梳理现有材料，避免遗漏可复用的资源
+- 下次会怎么做：在删除文件前先确认哪些组件可以在新部署方案中复用
+
+---
+
+### 2026-08-15 16:30 · 阶段 9: 阿里云 ECS 部署完成
+
+**触发的技能**: 无（手动操作）
+
+**完成的工作**:
+- 修复 Dockerfile UTF-16 编码问题（转为 UTF-8）
+- 配置阿里云 Docker 镜像加速器（解决 Docker Hub 国内访问超时）
+- 配置阿里云 pip 镜像加速（解决 pip 安装依赖慢）
+- 修复 `src/wise/__main__.py:75` Gradio 绑定问题（添加 `server_name="0.0.0.0"`）
+- 成功部署到阿里云 ECS（Ubuntu 22.04）
+- 配置 Nginx 反向代理（80 → 7860）
+- 配置阿里云安全组（开放 22、80 端口）
+- 验证访问成功：http://118.178.184.77
+
+**人工干预**:
+- 修改了什么：`src/wise/__main__.py` 添加 `server_name="0.0.0.0"`
+- 为什么修改：Gradio 默认绑定 127.0.0.1，Docker 容器内无法从外部访问
+
+**教训**:
+- 学到了什么：
+  - 国内服务器需要配置镜像加速器（Docker Hub、pip）
+  - Dockerfile 编码必须是 UTF-8（不能有 BOM）
+  - Gradio 在 Docker 中必须绑定 0.0.0.0 而非 127.0.0.1
+  - 阿里云安全组需要手动添加入方向规则
+- 下次会怎么做：
+  - 在 Dockerfile 中直接使用国内镜像源
+  - 代码提交前检查文件编码
+  - Web 应用默认绑定 0.0.0.0 以支持容器化部署
+
+---
+
 <!-- 以下为后续阶段日志，按时间顺序追加 -->
